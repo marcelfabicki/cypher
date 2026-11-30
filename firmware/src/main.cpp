@@ -9,17 +9,19 @@ void setup() {
     Serial.begin(115200);
     delay(500);
     initialiseServos();
-    //initialiseIMU();
-    //initialiseMotors();
+    homeServos();
+    delay(2000);
+    initialiseIMU();
+    delay(3000);
+    setTimedLegPosition(42.5, -210, 2000);
+    initialiseMotors();
     delay(500);
-
-    //setLegPositions(10, -120);
-    //setLegAngle(0, 180);
-
-    setTimedLegPosition(10, -200, 2000);
 }
 
 void loop() {
-   //driveMotors(outputTorque(), outputTorque());
-   //Serial.println(outputTorque());
+   driveMotors(outputTorque(), outputTorque());
+   Serial.print(">torque:");
+   Serial.println(outputTorque(), 6);
+   //Serial.print(">tilt:");
+   //Serial.println(tilt(), 6);
 }
