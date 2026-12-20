@@ -7,21 +7,22 @@
 
 void setup() {
     Serial.begin(115200);
-    delay(500);
+    delay(200);
     initialiseServos();
     homeServos();
-    delay(2000);
     initialiseIMU();
-    delay(3000);
-    setTimedLegPosition(42.5, -210, 2000);
     initialiseMotors();
-    delay(500);
+    delay(1000);
+    setTimedLegPosition(40.45, -210, 2000);
+    delay(2000);
 }
 
 void loop() {
-   driveMotors(outputTorque(), outputTorque());
-   Serial.print(">torque:");
-   Serial.println(outputTorque(), 6);
+    tuning();
+    float torque = outputTorque();
+    driveMotors(torque, -torque);
+    //Serial.print(">torque:");
+    //Serial.println(torque, 6);
    //Serial.print(">tilt:");
    //Serial.println(tilt(), 6);
 }

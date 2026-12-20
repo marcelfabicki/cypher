@@ -4,15 +4,15 @@
 #include <Wire.h>
 
 namespace {
-    const float supplyVoltage = 12;
+    const float supplyVoltage = 11.1;
     TwoWire& I2C_1 = Wire;
     TwoWire& I2C_2 = Wire1;
 
     MagneticSensorI2C rightWheelEncoder(AS5600_I2C);
     MagneticSensorI2C leftWheelEncoder(AS5600_I2C);
 
-    BLDCMotor rightWheelMotor(7);
-    BLDCMotor leftWheelMotor(7);
+    BLDCMotor rightWheelMotor(11);
+    BLDCMotor leftWheelMotor(11);
 
     BLDCDriver3PWM rightWheelDriver(25, 26, 27, 4);
     BLDCDriver3PWM leftWheelDriver(14, 12, 13, 4);
@@ -57,11 +57,11 @@ void initialiseMotors() {
     rightWheelMotor.controller = MotionControlType::torque;
     leftWheelMotor.controller = MotionControlType::torque;
 
-    rightWheelMotor.voltage_limit = 11;
-    leftWheelMotor.voltage_limit = 11;
+    rightWheelMotor.voltage_limit = 9;
+    leftWheelMotor.voltage_limit = 9;
 
-    rightWheelMotor.voltage_sensor_align = 3;
-    leftWheelMotor.voltage_sensor_align = 3;
+    rightWheelMotor.voltage_sensor_align = 4;
+    leftWheelMotor.voltage_sensor_align = 4;
 
     if (!rightWheelMotor.init() ||
         !leftWheelMotor.init() ||

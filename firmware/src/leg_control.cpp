@@ -22,7 +22,7 @@ namespace {
 
     void writeServo (char servo, float angle) {
         if (servo == 'u') {
-            angle = constrain(angle, 0.0f, 90.0f);
+            angle = constrain(angle, 7.5f, 90.0f);
 
             upperLeftServo.write(constrain((180 - upperServoError) - angle, 90 , 180));
             upperRightServo.write(angle);
@@ -71,7 +71,7 @@ void setLegAngle(float upper, float lower) {
 
 void homeServos() {
     writeServo('u', 0);
-    writeServo('l', 180); 
+    writeServo('l', 170); 
     // position (-56.15, 0)
 }
 
