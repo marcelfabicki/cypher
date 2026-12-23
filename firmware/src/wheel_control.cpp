@@ -21,8 +21,6 @@ namespace {
 
 void initialiseMotors() {
     // Initialise Encoders
-    I2C_1.begin(21, 22, 400000);
-    I2C_2.begin(5, 15, 400000);
 
     rightWheelEncoder.init(&I2C_1);
     leftWheelEncoder.init(&I2C_2);

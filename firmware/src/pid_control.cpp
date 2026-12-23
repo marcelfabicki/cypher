@@ -6,11 +6,10 @@
 
 
 float proportionalTorque;
-float pConstant = 80;
-float dConstant = 0.50f;
+float Kp = 40;
+float Kd = 0.50f;
 float targetAngle = 0;
-float previousAngleError;
-float angleErrorRate;
+
 float angleError;
 
 char term;
@@ -19,39 +18,26 @@ int arrowTerm = 0;
 float timeDifference;
 unsigned long previousTime = 0;
 
-float getAngleErrorRate() {
+float outputTorque() {
     angleError = targetAngle - tilt();
 
     timeDifference = (micros() - previousTime) / 1000000.0f;
     previousTime = micros();
 
-    angleErrorRate = (angleError - previousAngleError) / timeDifference;
-    previousAngleError = angleError;
 
-    //if (!(angleErrorRate > 0.05) && !(angleErrorRate < -0.05)) {
-    //    angleErrorRate = 0;
-    //}
-
-    return angleErrorRate;
-}
-
-float outputTorque() {
-    angleError = targetAngle - tilt();
-
-
-    return pConstant * (angleError) + dConstant * getAngleErrorRate();
+    return Kp * (angleError) + Kd * -getAngularVelocity();
 }
 
 void changeTerm (float change) {
     if (term == 'p') {
-        pConstant = pConstant + change;
+        Kp = Kp + change;
         Serial.print("P Value: ");
-        Serial.println(pConstant);
+        Serial.println(Kp);
     }
     else if (term == 'd') {
-        dConstant = dConstant + change;
+        Kd = Kd + change;
         Serial.print("D Value: ");
-        Serial.println(dConstant);
+        Serial.println(Kd);
     }
 }
 
@@ -66,10 +52,10 @@ void tuning() {
 
         if (arrowTerm == 2) {
             if (input == 65) {
-                changeTerm(0.05);
+                changeTerm(term == 'p' ? 1.0f : 0.05f);
             }
             if (input == 66) {
-                changeTerm(-0.05);
+                changeTerm(term == 'p' ? -1.0f : -0.05f);
             }
             arrowTerm = 0;
             return;

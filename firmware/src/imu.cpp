@@ -11,6 +11,8 @@ namespace {
     float tiltAngle;
     float timeDifference;
     unsigned long previousTime;
+
+    float angularVelocity;
 }
 void initialiseIMU() {
     mpu.begin();
@@ -31,9 +33,16 @@ void readSensor() {
 float tilt() {
     sensors_event_t a, g, temp;
     mpu.getEvent(&a, &g, &temp);
+
+    angularVelocity = g.gyro.x + imuGyroError;
+
     timeDifference = (micros() - previousTime) / 1000000.0f;
     previousTime = micros();
 
-    tiltAngle = 0.98 * (tiltAngle + (g.gyro.x + imuGyroError) * timeDifference) + 0.02 * atan2(a.gyro.y + imuYAxisError, a.gyro.z + imuZAxisError);
+    tiltAngle = 0.98 * (tiltAngle + angularVelocity * timeDifference) + 0.02 * atan2f(a.gyro.y + imuYAxisError, a.gyro.z + imuZAxisError);
     return tiltAngle;
+}
+
+float getAngularVelocity() {
+    return angularVelocity;
 }
