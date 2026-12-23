@@ -83,3 +83,7 @@ void driveMotors(float leftVoltage, float rightVoltage) {
     rightWheelMotor.loopFOC();
     leftWheelMotor.loopFOC();
 }
+
+float getWheelVelocity() {
+    return (leftWheelMotor.shaft_velocity - rightWheelMotor.shaft_velocity) / 2.0f;
+}

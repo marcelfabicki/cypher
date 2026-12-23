@@ -3,11 +3,13 @@
 #include "cypher_config.h"
 #include <Wire.h>
 #include <Arduino.h>
+#include "wheel_control.h"
 
 
 float proportionalTorque;
-float Kp = 40;
-float Kd = 0.50f;
+float Kp = 67;
+float Kd = 1.5f;
+float Kv = 0.005f;
 float targetAngle = 0;
 
 float angleError;
@@ -19,13 +21,13 @@ float timeDifference;
 unsigned long previousTime = 0;
 
 float outputTorque() {
+    float velocity = getWheelVelocity();
+    
+    targetAngle = constrain(Kv * velocity, -0.035f, 0.035f);
+
     angleError = targetAngle - tilt();
 
-    timeDifference = (micros() - previousTime) / 1000000.0f;
-    previousTime = micros();
-
-
-    return Kp * (angleError) + Kd * -getAngularVelocity();
+    return Kp * angleError + Kd * -getAngularVelocity();
 }
 
 void changeTerm (float change) {
