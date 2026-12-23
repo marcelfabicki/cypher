@@ -77,9 +77,9 @@ void initialiseMotors() {
 }
 
 void driveMotors(float leftVoltage, float rightVoltage) {
-    rightWheelMotor.loopFOC();
-    leftWheelMotor.loopFOC();
-
     rightWheelMotor.move(rightVoltage);
     leftWheelMotor.move(leftVoltage);
+
+    rightWheelMotor.loopFOC();
+    leftWheelMotor.loopFOC();
 }
