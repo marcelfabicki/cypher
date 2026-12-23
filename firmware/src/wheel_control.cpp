@@ -1,28 +1,26 @@
 #include <Arduino.h>
+#include "cypher_config.h"
 #include "wheel_control.h"
 #include <SimpleFOC.h>
 #include <Wire.h>
 
 namespace {
-    const float supplyVoltage = 12;
     TwoWire& I2C_1 = Wire;
     TwoWire& I2C_2 = Wire1;
 
     MagneticSensorI2C rightWheelEncoder(AS5600_I2C);
     MagneticSensorI2C leftWheelEncoder(AS5600_I2C);
 
-    BLDCMotor rightWheelMotor(7);
-    BLDCMotor leftWheelMotor(7);
+    BLDCMotor rightWheelMotor(motorPolePairs);
+    BLDCMotor leftWheelMotor(motorPolePairs);
 
-    BLDCDriver3PWM rightWheelDriver(25, 26, 27, 4);
-    BLDCDriver3PWM leftWheelDriver(14, 12, 13, 4);
+    BLDCDriver3PWM rightWheelDriver(rightMotorPinA, rightMotorPinB, rightMotorPinC, motorEnablePin);
+    BLDCDriver3PWM leftWheelDriver(leftMotorPinA, leftMotorPinB, leftMotorPinC, motorEnablePin);
 
 }
 
 void initialiseMotors() {
     // Initialise Encoders
-    I2C_1.begin(21, 22, 400000);
-    I2C_2.begin(5, 15, 400000);
 
     rightWheelEncoder.init(&I2C_1);
     leftWheelEncoder.init(&I2C_2);
@@ -57,18 +55,18 @@ void initialiseMotors() {
     rightWheelMotor.controller = MotionControlType::torque;
     leftWheelMotor.controller = MotionControlType::torque;
 
-    rightWheelMotor.voltage_limit = 11;
-    leftWheelMotor.voltage_limit = 11;
+    rightWheelMotor.voltage_limit = motorVoltageLimit;
+    leftWheelMotor.voltage_limit = motorVoltageLimit;
 
-    rightWheelMotor.voltage_sensor_align = 3;
-    leftWheelMotor.voltage_sensor_align = 3;
+    rightWheelMotor.voltage_sensor_align = motorAlignmentVoltage;
+    leftWheelMotor.voltage_sensor_align = motorAlignmentVoltage;
 
     if (!rightWheelMotor.init() ||
         !leftWheelMotor.init() ||
         !rightWheelMotor.initFOC() ||
         !leftWheelMotor.initFOC()) {
         
-        digitalWrite(4, LOW);
+        digitalWrite(motorEnablePin, LOW);
         Serial.println("Motor initialization failed");
 
         while (true) {
@@ -79,9 +77,13 @@ void initialiseMotors() {
 }
 
 void driveMotors(float leftVoltage, float rightVoltage) {
-    rightWheelMotor.loopFOC();
-    leftWheelMotor.loopFOC();
-
     rightWheelMotor.move(rightVoltage);
     leftWheelMotor.move(leftVoltage);
+
+    rightWheelMotor.loopFOC();
+    leftWheelMotor.loopFOC();
+}
+
+float getWheelVelocity() {
+    return (leftWheelMotor.shaft_velocity - rightWheelMotor.shaft_velocity) / 2.0f;
 }
