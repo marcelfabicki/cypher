@@ -39,10 +39,16 @@ float tilt() {
     timeDifference = (micros() - previousTime) / 1000000.0f;
     previousTime = micros();
 
-    tiltAngle = 0.98 * (tiltAngle + angularVelocity * timeDifference) + 0.02 * atan2f(a.gyro.y + imuYAxisError, a.gyro.z + imuZAxisError);
+    float gyroWeight = imuTimeConstant / (imuTimeConstant + timeDifference);
+
+    tiltAngle = gyroWeight * (tiltAngle + angularVelocity * timeDifference) + (1.0f - gyroWeight) * atan2f(a.acceleration.y + imuYAxisError, a.acceleration.z + imuZAxisError);
     return tiltAngle;
 }
 
 float getAngularVelocity() {
     return angularVelocity;
+}
+
+float getTiltAngle() {
+    return tiltAngle;
 }

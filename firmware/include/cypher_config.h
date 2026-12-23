@@ -13,9 +13,11 @@ constexpr float lowerLegLength = 136.25;
 
 constexpr float pi = 3.14159;
 
-constexpr float upperServoError = -6.0f;
-constexpr float lowerServoError = -3.0f;
+constexpr float upperServoError = -7.0f;
+constexpr float lowerServoError = -4.0f;
 
 constexpr double imuGyroError = 0.08443;
 constexpr float imuYAxisError = 0.08;
 constexpr float imuZAxisError = - 0.22;
+
+constexpr float imuTimeConstant = 0.4f;
