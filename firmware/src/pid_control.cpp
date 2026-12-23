@@ -10,7 +10,9 @@ float proportionalTorque;
 float Kp = 67;
 float Kd = 1.5f;
 float Kv = 0.005f;
+float Ki = 0.0005f;
 float targetAngle = 0;
+float velocityIntegral = 0;
 
 float angleError;
 
@@ -21,9 +23,16 @@ float timeDifference;
 unsigned long previousTime = 0;
 
 float outputTorque() {
+    unsigned long currentTime = micros();
+    timeDifference = (currentTime - previousTime) / 1000000.0f;
+    previousTime = currentTime;
+
     float velocity = getWheelVelocity();
-    
-    targetAngle = constrain(Kv * velocity, -0.035f, 0.035f);
+
+    velocityIntegral += velocity * timeDifference;
+    velocityIntegral = constrain(velocityIntegral, -10.0f, 10.0f);
+
+    targetAngle = constrain(Kv * velocity + Ki * velocityIntegral, -0.035f, 0.035f);
 
     angleError = targetAngle - tilt();
 
