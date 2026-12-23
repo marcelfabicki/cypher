@@ -7,8 +7,8 @@
 
 
 float proportionalTorque;
-float Kp = 67;
-float Kd = 1.5f;
+float Kp = 71;
+float Kd = 1.4f;
 float Kv = 0.005f;
 float Ki = 0.0005f;
 float targetAngle = 0;
@@ -25,6 +25,11 @@ unsigned long previousTime = 0;
 float outputTorque() {
     unsigned long currentTime = micros();
     timeDifference = (currentTime - previousTime) / 1000000.0f;
+
+    if (previousTime == 0 || timeDifference > 0.02f) {
+        timeDifference = 0;
+    }
+
     previousTime = currentTime;
 
     float velocity = getWheelVelocity();
