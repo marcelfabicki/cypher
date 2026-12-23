@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include "cypher_config.h"
 #include "leg_control.h"
 #include "imu.h"
 #include "wheel_control.h"
@@ -12,8 +13,8 @@ void setup() {
   Serial.begin(115200);
   delay(200);
 
-  Wire.begin(21, 22, 400000);
-  Wire1.begin(5, 15, 400000);
+  Wire.begin(wireSdaPin, wireSclPin, i2cFrequency);
+  Wire1.begin(wire1SdaPin, wire1SclPin, i2cFrequency);
 
 
   initialiseServos();

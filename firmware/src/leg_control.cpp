@@ -22,7 +22,7 @@ namespace {
 
     void writeServo (char servo, float angle) {
         if (servo == 'u') {
-            angle = constrain(angle, 7.5f, 90.0f);
+            angle = constrain(angle, minUpperServoAngle, 90.0f);
 
             upperLeftServo.write(constrain((180 - upperServoError) - angle, 90 , 180));
             upperRightServo.write(angle);

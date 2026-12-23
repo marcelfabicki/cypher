@@ -6,11 +6,9 @@
 #include "wheel_control.h"
 
 
-float proportionalTorque;
-float Kp = 71;
-float Kd = 1.4f;
-float Kv = 0.005f;
-float Ki = 0.0005f;
+float Kp = defaultKp;
+float Kd = defaultKd;
+
 float targetAngle = 0;
 float velocityIntegral = 0;
 
@@ -35,9 +33,9 @@ float outputTorque() {
     float velocity = getWheelVelocity();
 
     velocityIntegral += velocity * timeDifference;
-    velocityIntegral = constrain(velocityIntegral, -10.0f, 10.0f);
+    velocityIntegral = constrain(velocityIntegral, -maxVelocityIntegral, maxVelocityIntegral);
 
-    targetAngle = constrain(Kv * velocity + Ki * velocityIntegral, -0.035f, 0.035f);
+    targetAngle = constrain(Kv * velocity + Ki * velocityIntegral, -maxTargetAngle, maxTargetAngle);
 
     angleError = targetAngle - tilt();
 

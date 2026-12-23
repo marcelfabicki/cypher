@@ -1,21 +1,21 @@
 #include <Arduino.h>
+#include "cypher_config.h"
 #include "wheel_control.h"
 #include <SimpleFOC.h>
 #include <Wire.h>
 
 namespace {
-    const float supplyVoltage = 11.1;
     TwoWire& I2C_1 = Wire;
     TwoWire& I2C_2 = Wire1;
 
     MagneticSensorI2C rightWheelEncoder(AS5600_I2C);
     MagneticSensorI2C leftWheelEncoder(AS5600_I2C);
 
-    BLDCMotor rightWheelMotor(11);
-    BLDCMotor leftWheelMotor(11);
+    BLDCMotor rightWheelMotor(motorPolePairs);
+    BLDCMotor leftWheelMotor(motorPolePairs);
 
-    BLDCDriver3PWM rightWheelDriver(25, 26, 27, 4);
-    BLDCDriver3PWM leftWheelDriver(14, 12, 13, 4);
+    BLDCDriver3PWM rightWheelDriver(rightMotorPinA, rightMotorPinB, rightMotorPinC, motorEnablePin);
+    BLDCDriver3PWM leftWheelDriver(leftMotorPinA, leftMotorPinB, leftMotorPinC, motorEnablePin);
 
 }
 
@@ -55,18 +55,18 @@ void initialiseMotors() {
     rightWheelMotor.controller = MotionControlType::torque;
     leftWheelMotor.controller = MotionControlType::torque;
 
-    rightWheelMotor.voltage_limit = 9;
-    leftWheelMotor.voltage_limit = 9;
+    rightWheelMotor.voltage_limit = motorVoltageLimit;
+    leftWheelMotor.voltage_limit = motorVoltageLimit;
 
-    rightWheelMotor.voltage_sensor_align = 4;
-    leftWheelMotor.voltage_sensor_align = 4;
+    rightWheelMotor.voltage_sensor_align = motorAlignmentVoltage;
+    leftWheelMotor.voltage_sensor_align = motorAlignmentVoltage;
 
     if (!rightWheelMotor.init() ||
         !leftWheelMotor.init() ||
         !rightWheelMotor.initFOC() ||
         !leftWheelMotor.initFOC()) {
         
-        digitalWrite(4, LOW);
+        digitalWrite(motorEnablePin, LOW);
         Serial.println("Motor initialization failed");
 
         while (true) {
